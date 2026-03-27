@@ -1,0 +1,1365 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>BSH Sales Applications Tracker</title>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@300;400;500;600&display=swap" rel="stylesheet"/>
+<style>
+  :root {
+    --bg: #0d1117;
+    --surface: #161b22;
+    --surface2: #1c2330;
+    --border: #30363d;
+    --text: #e6edf3;
+    --text-muted: #7d8590;
+    --text-dim: #484f58;
+    --accent: #00c8ff;
+    --accent2: #58a6ff;
+    --red: #f85149;
+    --amber: #e3b341;
+    --green: #3fb950;
+    --purple: #bc8cff;
+    --font-mono: 'IBM Plex Mono', monospace;
+    --font-sans: 'IBM Plex Sans', sans-serif;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--font-sans);
+    font-size: 13px;
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* TOP BAR */
+  .topbar {
+    background: var(--surface);
+    border-bottom: 1px solid var(--border);
+    padding: 0 24px;
+    height: 48px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+  }
+  .topbar-left {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+  }
+  .logo {
+    font-family: var(--font-mono);
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--accent);
+    letter-spacing: 0.05em;
+  }
+  .breadcrumb {
+    font-size: 12px;
+    color: var(--text-muted);
+    font-family: var(--font-mono);
+  }
+  .breadcrumb span { color: var(--text); }
+  .topbar-right {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .badge {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    padding: 3px 8px;
+    font-size: 11px;
+    font-family: var(--font-mono);
+    color: var(--text-muted);
+  }
+  .badge.green { color: var(--green); border-color: var(--green); }
+
+  /* LAYOUT */
+  .layout {
+    display: grid;
+    grid-template-columns: 220px 1fr;
+    min-height: calc(100vh - 48px);
+  }
+
+  /* SIDEBAR */
+  .sidebar {
+    background: var(--surface);
+    border-right: 1px solid var(--border);
+    padding: 16px 0;
+  }
+  .sidebar-section {
+    padding: 0 8px;
+    margin-bottom: 24px;
+  }
+  .sidebar-label {
+    font-size: 10px;
+    font-family: var(--font-mono);
+    color: var(--text-dim);
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    padding: 0 8px 8px;
+  }
+  .nav-item {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 6px 8px;
+    border-radius: 6px;
+    cursor: pointer;
+    color: var(--text-muted);
+    font-size: 13px;
+    transition: all 0.15s;
+    border: 1px solid transparent;
+  }
+  .nav-item:hover { background: var(--surface2); color: var(--text); }
+  .nav-item.active { background: rgba(0,200,255,0.08); color: var(--accent); border-color: rgba(0,200,255,0.2); }
+  .nav-item .icon { font-size: 14px; width: 18px; text-align: center; }
+  .nav-count {
+    margin-left: auto;
+    background: var(--surface2);
+    border-radius: 10px;
+    padding: 1px 6px;
+    font-size: 10px;
+    font-family: var(--font-mono);
+    color: var(--text-muted);
+  }
+  .nav-count.red { background: rgba(248,81,73,0.15); color: var(--red); }
+
+  /* MAIN */
+  .main {
+    padding: 24px;
+    overflow-y: auto;
+  }
+
+  /* PAGE SECTIONS */
+  .page { display: none; }
+  .page.active { display: block; }
+
+  /* SECTION HEADER */
+  .section-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 20px;
+  }
+  .section-title {
+    font-family: var(--font-mono);
+    font-size: 16px;
+    font-weight: 600;
+    color: var(--text);
+  }
+  .section-title span {
+    color: var(--accent);
+  }
+  .section-sub {
+    font-size: 12px;
+    color: var(--text-muted);
+    margin-top: 2px;
+  }
+  .btn {
+    background: rgba(0,200,255,0.1);
+    border: 1px solid rgba(0,200,255,0.3);
+    color: var(--accent);
+    border-radius: 6px;
+    padding: 6px 14px;
+    font-size: 12px;
+    font-family: var(--font-mono);
+    cursor: pointer;
+    transition: all 0.15s;
+  }
+  .btn:hover { background: rgba(0,200,255,0.2); }
+
+  /* KPI ROW */
+  .kpi-row {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 12px;
+    margin-bottom: 24px;
+  }
+  .kpi-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 16px;
+    position: relative;
+    overflow: hidden;
+    animation: fadeUp 0.4s ease both;
+  }
+  .kpi-card::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 2px;
+  }
+  .kpi-card.blue::before { background: var(--accent); }
+  .kpi-card.green::before { background: var(--green); }
+  .kpi-card.amber::before { background: var(--amber); }
+  .kpi-card.red::before { background: var(--red); }
+  .kpi-label { font-size: 11px; color: var(--text-muted); margin-bottom: 8px; font-family: var(--font-mono); }
+  .kpi-value { font-size: 28px; font-weight: 600; font-family: var(--font-mono); }
+  .kpi-value.blue { color: var(--accent); }
+  .kpi-value.green { color: var(--green); }
+  .kpi-value.amber { color: var(--amber); }
+  .kpi-value.red { color: var(--red); }
+  .kpi-delta { font-size: 11px; color: var(--text-muted); margin-top: 4px; }
+  .kpi-delta.up { color: var(--green); }
+  .kpi-delta.down { color: var(--red); }
+
+  /* TABLE */
+  .table-wrap {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    overflow: hidden;
+    margin-bottom: 20px;
+    animation: fadeUp 0.5s ease both;
+  }
+  .table-header {
+    padding: 12px 16px;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    background: var(--surface2);
+  }
+  .table-title {
+    font-size: 12px;
+    font-family: var(--font-mono);
+    color: var(--text-muted);
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+  }
+  .filter-row {
+    display: flex;
+    gap: 6px;
+  }
+  .filter-btn {
+    padding: 3px 10px;
+    border-radius: 20px;
+    border: 1px solid var(--border);
+    background: transparent;
+    color: var(--text-muted);
+    font-size: 11px;
+    font-family: var(--font-mono);
+    cursor: pointer;
+    transition: all 0.15s;
+  }
+  .filter-btn.active, .filter-btn:hover {
+    border-color: var(--accent);
+    color: var(--accent);
+    background: rgba(0,200,255,0.06);
+  }
+  table { width: 100%; border-collapse: collapse; }
+  thead th {
+    text-align: left;
+    padding: 10px 16px;
+    font-size: 11px;
+    font-family: var(--font-mono);
+    color: var(--text-dim);
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    border-bottom: 1px solid var(--border);
+    background: var(--surface2);
+  }
+  tbody tr {
+    border-bottom: 1px solid rgba(48,54,61,0.5);
+    transition: background 0.1s;
+    cursor: pointer;
+  }
+  tbody tr:last-child { border-bottom: none; }
+  tbody tr:hover { background: rgba(0,200,255,0.03); }
+  tbody td { padding: 10px 16px; font-size: 12px; }
+  .ticket-id {
+    font-family: var(--font-mono);
+    color: var(--accent2);
+    font-size: 11px;
+  }
+  .ticket-title { color: var(--text); font-weight: 500; }
+  .ticket-sub { color: var(--text-muted); font-size: 11px; margin-top: 1px; }
+
+  /* BADGES */
+  .rag {
+    display: inline-block;
+    padding: 2px 8px;
+    border-radius: 20px;
+    font-size: 10px;
+    font-family: var(--font-mono);
+    font-weight: 600;
+    letter-spacing: 0.05em;
+  }
+  .rag-R { background: rgba(248,81,73,0.15); color: var(--red); border: 1px solid rgba(248,81,73,0.3); }
+  .rag-A { background: rgba(227,179,65,0.15); color: var(--amber); border: 1px solid rgba(227,179,65,0.3); }
+  .rag-G { background: rgba(63,185,80,0.15); color: var(--green); border: 1px solid rgba(63,185,80,0.3); }
+
+  .priority {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    font-size: 11px;
+    font-family: var(--font-mono);
+  }
+  .priority-dot {
+    width: 6px; height: 6px;
+    border-radius: 50%;
+    display: inline-block;
+  }
+  .p-critical .priority-dot { background: var(--red); }
+  .p-high .priority-dot { background: var(--amber); }
+  .p-medium .priority-dot { background: var(--accent2); }
+  .p-low .priority-dot { background: var(--text-dim); }
+  .p-critical { color: var(--red); }
+  .p-high { color: var(--amber); }
+  .p-medium { color: var(--accent2); }
+  .p-low { color: var(--text-dim); }
+
+  .assignee {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .avatar {
+    width: 22px; height: 22px;
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 9px;
+    font-weight: 600;
+    flex-shrink: 0;
+  }
+
+  .type-tag {
+    display: inline-block;
+    padding: 2px 7px;
+    border-radius: 4px;
+    font-size: 10px;
+    font-family: var(--font-mono);
+    background: var(--surface2);
+    color: var(--text-muted);
+    border: 1px solid var(--border);
+  }
+  .type-tag.bug { color: var(--red); border-color: rgba(248,81,73,0.3); background: rgba(248,81,73,0.06); }
+  .type-tag.feature { color: var(--purple); border-color: rgba(188,140,255,0.3); background: rgba(188,140,255,0.06); }
+  .type-tag.task { color: var(--accent2); border-color: rgba(88,166,255,0.3); background: rgba(88,166,255,0.06); }
+  .type-tag.test { color: var(--green); border-color: rgba(63,185,80,0.3); background: rgba(63,185,80,0.06); }
+  .type-tag.doc { color: var(--amber); border-color: rgba(227,179,65,0.3); background: rgba(227,179,65,0.06); }
+
+  /* GRID 2-COL */
+  .grid-2 {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+    margin-bottom: 20px;
+  }
+  .grid-3 {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr;
+    gap: 16px;
+    margin-bottom: 20px;
+  }
+
+  /* PROGRESS BAR */
+  .progress-bar {
+    height: 6px;
+    background: var(--surface2);
+    border-radius: 3px;
+    overflow: hidden;
+    margin-top: 6px;
+  }
+  .progress-fill {
+    height: 100%;
+    border-radius: 3px;
+    transition: width 1s ease;
+  }
+
+  /* WIKI PAGE */
+  .wiki-wrap {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    overflow: hidden;
+    margin-bottom: 20px;
+  }
+  .wiki-topbar {
+    background: var(--surface2);
+    padding: 10px 16px;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-family: var(--font-mono);
+    font-size: 11px;
+    color: var(--text-muted);
+  }
+  .wiki-topbar span { color: var(--text); }
+  .wiki-content { padding: 20px; }
+  .wiki-h1 { font-size: 18px; font-weight: 600; margin-bottom: 6px; }
+  .wiki-h2 { font-size: 14px; font-weight: 600; color: var(--accent2); margin: 16px 0 8px; border-bottom: 1px solid var(--border); padding-bottom: 4px; }
+  .wiki-p { color: var(--text-muted); line-height: 1.7; margin-bottom: 10px; font-size: 13px; }
+  .wiki-meta { display: flex; gap: 16px; margin-bottom: 16px; }
+  .wiki-meta-item { font-size: 11px; color: var(--text-muted); font-family: var(--font-mono); }
+  .wiki-meta-item span { color: var(--text); }
+  .wiki-table { width: 100%; border-collapse: collapse; margin-bottom: 12px; }
+  .wiki-table th, .wiki-table td { padding: 8px 12px; border: 1px solid var(--border); font-size: 12px; text-align: left; }
+  .wiki-table th { background: var(--surface2); color: var(--text-muted); font-family: var(--font-mono); font-size: 11px; }
+  .wiki-table td { color: var(--text-muted); }
+  .wiki-table td:first-child { color: var(--text); font-weight: 500; }
+
+  /* TEST LOG */
+  .test-row { display: flex; align-items: center; gap: 12px; padding: 10px 0; border-bottom: 1px solid rgba(48,54,61,0.4); }
+  .test-row:last-child { border-bottom: none; }
+  .test-id { font-family: var(--font-mono); font-size: 11px; color: var(--text-dim); width: 70px; flex-shrink: 0; }
+  .test-name { flex: 1; font-size: 12px; color: var(--text); }
+  .test-result {
+    padding: 2px 10px;
+    border-radius: 20px;
+    font-size: 10px;
+    font-family: var(--font-mono);
+    font-weight: 600;
+  }
+  .pass { background: rgba(63,185,80,0.12); color: var(--green); }
+  .fail { background: rgba(248,81,73,0.12); color: var(--red); }
+  .skip { background: rgba(125,133,144,0.12); color: var(--text-muted); }
+  .running { background: rgba(0,200,255,0.12); color: var(--accent); animation: pulse 1s infinite; }
+
+  /* TEMPLATES */
+  .template-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 16px;
+    cursor: pointer;
+    transition: all 0.15s;
+  }
+  .template-card:hover { border-color: var(--accent2); background: var(--surface2); transform: translateY(-1px); }
+  .template-icon { font-size: 24px; margin-bottom: 8px; }
+  .template-name { font-weight: 600; font-size: 13px; margin-bottom: 4px; }
+  .template-desc { font-size: 11px; color: var(--text-muted); line-height: 1.5; }
+  .template-tag {
+    display: inline-block;
+    margin-top: 8px;
+    padding: 2px 7px;
+    border-radius: 4px;
+    font-size: 10px;
+    font-family: var(--font-mono);
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    color: var(--text-muted);
+  }
+
+  /* SMALL CARD */
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 16px;
+    animation: fadeUp 0.5s ease both;
+  }
+  .card-title { font-family: var(--font-mono); font-size: 12px; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.08em; margin-bottom: 12px; }
+
+  /* SPRINT BOARD */
+  .sprint-cols {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 12px;
+    margin-bottom: 20px;
+  }
+  .sprint-col {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    overflow: hidden;
+  }
+  .sprint-col-header {
+    padding: 10px 12px;
+    background: var(--surface2);
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  .sprint-col-title { font-size: 11px; font-family: var(--font-mono); color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.08em; }
+  .sprint-col-count { font-size: 10px; font-family: var(--font-mono); color: var(--text-dim); }
+  .sprint-items { padding: 8px; display: flex; flex-direction: column; gap: 6px; min-height: 200px; }
+  .sprint-card {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 10px 12px;
+    font-size: 12px;
+    cursor: grab;
+    transition: all 0.15s;
+  }
+  .sprint-card:hover { border-color: var(--accent2); transform: translateY(-1px); box-shadow: 0 4px 12px rgba(0,0,0,0.3); }
+  .sprint-card-id { font-family: var(--font-mono); font-size: 10px; color: var(--text-dim); margin-bottom: 4px; }
+  .sprint-card-title { color: var(--text); line-height: 1.4; margin-bottom: 6px; }
+  .sprint-card-footer { display: flex; align-items: center; justify-content: space-between; margin-top: 6px; }
+  .story-pts { font-family: var(--font-mono); font-size: 10px; color: var(--text-muted); background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 1px 6px; }
+
+  /* MODAL */
+  .modal-overlay {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,0.7);
+    z-index: 200;
+    align-items: center;
+    justify-content: center;
+    backdrop-filter: blur(4px);
+  }
+  .modal-overlay.open { display: flex; }
+  .modal {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    width: 560px;
+    max-height: 80vh;
+    overflow-y: auto;
+    animation: fadeUp 0.25s ease;
+  }
+  .modal-header {
+    padding: 16px 20px;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    background: var(--surface2);
+  }
+  .modal-title { font-size: 14px; font-weight: 600; }
+  .modal-close { cursor: pointer; color: var(--text-muted); font-size: 18px; background: none; border: none; color: var(--text-muted); }
+  .modal-body { padding: 20px; }
+  .field-group { margin-bottom: 16px; }
+  .field-label { font-size: 11px; font-family: var(--font-mono); color: var(--text-muted); margin-bottom: 6px; text-transform: uppercase; letter-spacing: 0.08em; }
+  .field-input {
+    width: 100%;
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 8px 12px;
+    color: var(--text);
+    font-size: 13px;
+    font-family: var(--font-sans);
+    outline: none;
+    transition: border-color 0.15s;
+  }
+  .field-input:focus { border-color: var(--accent); }
+  .field-input select { background: var(--bg); }
+  select.field-input option { background: var(--surface); }
+  .modal-footer {
+    padding: 12px 20px;
+    border-top: 1px solid var(--border);
+    display: flex;
+    justify-content: flex-end;
+    gap: 8px;
+  }
+  .btn-cancel { background: transparent; border: 1px solid var(--border); color: var(--text-muted); border-radius: 6px; padding: 6px 14px; font-size: 12px; cursor: pointer; }
+  .btn-submit { background: rgba(0,200,255,0.1); border: 1px solid rgba(0,200,255,0.3); color: var(--accent); border-radius: 6px; padding: 6px 14px; font-size: 12px; font-family: var(--font-mono); cursor: pointer; }
+  .btn-submit:hover { background: rgba(0,200,255,0.2); }
+
+  /* TIMELINE */
+  .timeline { padding: 8px 0; }
+  .tl-item { display: flex; gap: 12px; padding: 8px 0; position: relative; }
+  .tl-item:not(:last-child)::before {
+    content: '';
+    position: absolute;
+    left: 7px;
+    top: 28px;
+    bottom: 0;
+    width: 1px;
+    background: var(--border);
+  }
+  .tl-dot { width: 16px; height: 16px; border-radius: 50%; flex-shrink: 0; margin-top: 2px; display: flex; align-items: center; justify-content: center; font-size: 8px; }
+  .tl-content { flex: 1; }
+  .tl-action { font-size: 12px; color: var(--text); }
+  .tl-time { font-size: 10px; color: var(--text-dim); font-family: var(--font-mono); margin-top: 2px; }
+
+  /* ANIMATIONS */
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(10px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  @keyframes pulse {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.5; }
+  }
+
+  /* TOAST */
+  .toast {
+    position: fixed;
+    bottom: 24px;
+    right: 24px;
+    background: var(--surface);
+    border: 1px solid var(--green);
+    border-radius: 8px;
+    padding: 12px 18px;
+    font-size: 13px;
+    color: var(--green);
+    font-family: var(--font-mono);
+    z-index: 300;
+    display: none;
+    animation: fadeUp 0.3s ease;
+  }
+  .toast.show { display: block; }
+</style>
+</head>
+<body>
+
+<!-- TOP BAR -->
+<div class="topbar">
+  <div class="topbar-left">
+    <div class="logo">⬡ BSH-TRACKER</div>
+    <div class="breadcrumb">Customer Service / <span>Sales Applications</span></div>
+  </div>
+  <div class="topbar-right">
+    <div class="badge">Sprint 4 — Active</div>
+    <div class="badge green">● Live</div>
+  </div>
+</div>
+
+<div class="layout">
+  <!-- SIDEBAR -->
+  <div class="sidebar">
+    <div class="sidebar-section">
+      <div class="sidebar-label">Navigation</div>
+      <div class="nav-item active" onclick="showPage('dashboard')">
+        <span class="icon">◫</span> Dashboard
+      </div>
+      <div class="nav-item" onclick="showPage('tickets')">
+        <span class="icon">◉</span> Tickets
+        <span class="nav-count red" id="open-count">18</span>
+      </div>
+      <div class="nav-item" onclick="showPage('sprint')">
+        <span class="icon">◈</span> Sprint Board
+      </div>
+      <div class="nav-item" onclick="showPage('validation')">
+        <span class="icon">◎</span> Validation Log
+      </div>
+    </div>
+    <div class="sidebar-section">
+      <div class="sidebar-label">Documentation</div>
+      <div class="nav-item" onclick="showPage('wiki')">
+        <span class="icon">◧</span> BSH Wiki
+      </div>
+      <div class="nav-item" onclick="showPage('templates')">
+        <span class="icon">◱</span> Templates
+        <span class="nav-count">6</span>
+      </div>
+    </div>
+    <div class="sidebar-section">
+      <div class="sidebar-label">Teams</div>
+      <div class="nav-item" onclick="showPage('stakeholders')">
+        <span class="icon">◐</span> Stakeholders
+      </div>
+    </div>
+  </div>
+
+  <!-- MAIN CONTENT -->
+  <div class="main">
+
+    <!-- DASHBOARD PAGE -->
+    <div id="page-dashboard" class="page active">
+      <div class="section-header">
+        <div>
+          <div class="section-title">Project <span>Overview</span></div>
+          <div class="section-sub">BSH Sales Applications — Q2 2026 · Sprint 4 of 6</div>
+        </div>
+        <button class="btn" onclick="openModal()">+ New Ticket</button>
+      </div>
+
+      <div class="kpi-row">
+        <div class="kpi-card blue">
+          <div class="kpi-label">TOTAL TICKETS</div>
+          <div class="kpi-value blue">54</div>
+          <div class="kpi-delta up">↑ 6 this sprint</div>
+        </div>
+        <div class="kpi-card green">
+          <div class="kpi-label">RESOLVED</div>
+          <div class="kpi-value green">36</div>
+          <div class="kpi-delta up">↑ 40% backlog reduction</div>
+        </div>
+        <div class="kpi-card amber">
+          <div class="kpi-label">IN PROGRESS</div>
+          <div class="kpi-value amber">12</div>
+          <div class="kpi-delta">Across 3 product teams</div>
+        </div>
+        <div class="kpi-card red">
+          <div class="kpi-label">BLOCKED</div>
+          <div class="kpi-value red">6</div>
+          <div class="kpi-delta down">↑ 2 escalated today</div>
+        </div>
+      </div>
+
+      <div class="grid-2">
+        <div class="card">
+          <div class="card-title">Sprint Velocity — Story Points</div>
+          <div style="padding: 8px 0;">
+            <div id="sprint-chart"></div>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-title">Ticket Status by Team</div>
+          <div style="padding: 8px 0;">
+            <div id="team-chart"></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="table-wrap">
+        <div class="table-header">
+          <div class="table-title">Recent Activity</div>
+          <div class="filter-row">
+            <button class="filter-btn active">All</button>
+            <button class="filter-btn">Open</button>
+            <button class="filter-btn">Critical</button>
+          </div>
+        </div>
+        <table>
+          <thead>
+            <tr>
+              <th>ID</th>
+              <th>Title</th>
+              <th>Type</th>
+              <th>Priority</th>
+              <th>Team</th>
+              <th>Status</th>
+              <th>Assignee</th>
+            </tr>
+          </thead>
+          <tbody id="recent-tbody"></tbody>
+        </table>
+      </div>
+
+      <div class="grid-2">
+        <div class="card">
+          <div class="card-title">Upcoming Deadlines</div>
+          <div class="timeline" id="deadline-timeline"></div>
+        </div>
+        <div class="card">
+          <div class="card-title">Recent Activity Log</div>
+          <div class="timeline" id="activity-log"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- TICKETS PAGE -->
+    <div id="page-tickets" class="page">
+      <div class="section-header">
+        <div>
+          <div class="section-title">Implementation <span>Tickets</span></div>
+          <div class="section-sub">All open, in-progress, and resolved tickets</div>
+        </div>
+        <button class="btn" onclick="openModal()">+ New Ticket</button>
+      </div>
+      <div class="table-wrap">
+        <div class="table-header">
+          <div class="table-title">All Tickets — <span style="color:var(--accent)">54</span> total</div>
+          <div class="filter-row">
+            <button class="filter-btn active" onclick="filterTickets('All',this)">All</button>
+            <button class="filter-btn" onclick="filterTickets('Bug',this)">Bug</button>
+            <button class="filter-btn" onclick="filterTickets('Feature',this)">Feature</button>
+            <button class="filter-btn" onclick="filterTickets('Task',this)">Task</button>
+          </div>
+        </div>
+        <table>
+          <thead>
+            <tr>
+              <th>ID</th><th>Title</th><th>Type</th><th>Priority</th><th>Product Team</th><th>RAG</th><th>Assignee</th><th>Due</th>
+            </tr>
+          </thead>
+          <tbody id="full-tickets-tbody"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- SPRINT BOARD -->
+    <div id="page-sprint" class="page">
+      <div class="section-header">
+        <div>
+          <div class="section-title">Sprint <span>Board</span></div>
+          <div class="section-sub">Sprint 4 · April 7 – April 25, 2026 · Agile / Scrum</div>
+        </div>
+        <div style="display:flex;gap:8px">
+          <div class="badge">18 story points remaining</div>
+          <div class="badge green">47% complete</div>
+        </div>
+      </div>
+      <div class="sprint-cols" id="sprint-board"></div>
+    </div>
+
+    <!-- VALIDATION LOG -->
+    <div id="page-validation" class="page">
+      <div class="section-header">
+        <div>
+          <div class="section-title">Implementation <span>Validation</span></div>
+          <div class="section-sub">Test case log for new feature rollouts — 52 scenarios tracked</div>
+        </div>
+        <div class="badge green">Coverage: 78%</div>
+      </div>
+      <div class="kpi-row">
+        <div class="kpi-card green">
+          <div class="kpi-label">PASSED</div>
+          <div class="kpi-value green">38</div>
+          <div class="kpi-delta up">↑ 30% vs last sprint</div>
+        </div>
+        <div class="kpi-card red">
+          <div class="kpi-label">FAILED</div>
+          <div class="kpi-value red">8</div>
+          <div class="kpi-delta">3 critical, 5 minor</div>
+        </div>
+        <div class="kpi-card amber">
+          <div class="kpi-label">RUNNING</div>
+          <div class="kpi-value amber">4</div>
+          <div class="kpi-delta">Automated suite</div>
+        </div>
+        <div class="kpi-card blue">
+          <div class="kpi-label">SKIPPED</div>
+          <div class="kpi-value blue">2</div>
+          <div class="kpi-delta">Pending env setup</div>
+        </div>
+      </div>
+      <div class="table-wrap">
+        <div class="table-header">
+          <div class="table-title">Test Cases</div>
+          <div class="badge">Sprint 4 — Sales App v2.4</div>
+        </div>
+        <div style="padding: 4px 16px;" id="test-log"></div>
+      </div>
+    </div>
+
+    <!-- WIKI PAGE -->
+    <div id="page-wiki" class="page">
+      <div class="section-header">
+        <div>
+          <div class="section-title">BSH <span>Wiki</span></div>
+          <div class="section-sub">Internal documentation & process pages — Confluence-style</div>
+        </div>
+      </div>
+      <div class="wiki-wrap">
+        <div class="wiki-topbar">
+          BSH Wiki / Customer Service / <span>Sales Applications / Process Documentation</span>
+          <span style="margin-left:auto;color:var(--green)">● Published</span>
+        </div>
+        <div class="wiki-content">
+          <div class="wiki-h1">Sales Application Implementation — Process Guide</div>
+          <div class="wiki-meta">
+            <div class="wiki-meta-item">Owner: <span>Shariq Aziz</span></div>
+            <div class="wiki-meta-item">Last updated: <span>April 2026</span></div>
+            <div class="wiki-meta-item">Version: <span>2.4</span></div>
+            <div class="wiki-meta-item">Status: <span style="color:var(--green)">Active</span></div>
+          </div>
+          <div class="wiki-h2">1. Overview</div>
+          <div class="wiki-p">This page documents the end-to-end process for implementing, validating, and releasing new features in the BSH Sales Applications platform. It covers ticket lifecycle management, implementation validation procedures, stakeholder communication protocols, and release documentation standards.</div>
+          <div class="wiki-h2">2. Ticket Lifecycle</div>
+          <table class="wiki-table">
+            <tr><th>Stage</th><th>Owner</th><th>Actions Required</th><th>Target SLA</th></tr>
+            <tr><td>Backlog</td><td>Product Owner</td><td>Define acceptance criteria, estimate story points</td><td>—</td></tr>
+            <tr><td>In Progress</td><td>Dev Team</td><td>Implementation, unit tests, code review</td><td>3–5 days</td></tr>
+            <tr><td>In Review</td><td>QA / Shariq Aziz</td><td>Validation testing, defect logging, RAG status</td><td>1–2 days</td></tr>
+            <tr><td>Done</td><td>Team Lead</td><td>Update Wiki, close Jira ticket, notify stakeholders</td><td>Same day</td></tr>
+          </table>
+          <div class="wiki-h2">3. Validation Criteria</div>
+          <div class="wiki-p">All implementations must pass the following before marking as Done: (1) Functional test cases pass with zero critical defects; (2) RAG status is Green across data protection and legal review; (3) Release notes updated in BSH Wiki; (4) Stakeholder sign-off received via Teams or email.</div>
+          <div class="wiki-h2">4. Meeting & Workshop Schedule</div>
+          <table class="wiki-table">
+            <tr><th>Meeting</th><th>Frequency</th><th>Attendees</th><th>Outcome</th></tr>
+            <tr><td>Sprint Planning</td><td>Bi-weekly</td><td>Full team + stakeholders</td><td>Sprint backlog confirmed</td></tr>
+            <tr><td>Daily Standup</td><td>Daily</td><td>Dev team</td><td>Blockers identified</td></tr>
+            <tr><td>Sprint Review</td><td>Bi-weekly</td><td>Team + Product Owner</td><td>Demo, feedback collected</td></tr>
+            <tr><td>Stakeholder Sync</td><td>Monthly</td><td>Int. & Ext. stakeholders</td><td>Roadmap alignment</td></tr>
+          </table>
+          <div class="wiki-h2">5. Related Pages</div>
+          <div class="wiki-p">→ Release Notes v2.4 &nbsp;·&nbsp; → Data Protection Compliance Checklist &nbsp;·&nbsp; → Stakeholder Contact Directory &nbsp;·&nbsp; → Onboarding Guide for New Team Members</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- TEMPLATES PAGE -->
+    <div id="page-templates" class="page">
+      <div class="section-header">
+        <div>
+          <div class="section-title">Process <span>Templates</span></div>
+          <div class="section-sub">6 reusable templates for agile project support workflows</div>
+        </div>
+      </div>
+      <div class="grid-3" id="templates-grid"></div>
+    </div>
+
+    <!-- STAKEHOLDERS PAGE -->
+    <div id="page-stakeholders" class="page">
+      <div class="section-header">
+        <div>
+          <div class="section-title">Stakeholder <span>Directory</span></div>
+          <div class="section-sub">International cross-functional team — 4 product teams across 3 regions</div>
+        </div>
+      </div>
+      <div class="table-wrap">
+        <div class="table-header">
+          <div class="table-title">Team Members & External Partners</div>
+          <div class="badge">16 contacts</div>
+        </div>
+        <table>
+          <thead>
+            <tr><th>Name</th><th>Role</th><th>Team</th><th>Region</th><th>Type</th><th>Status</th></tr>
+          </thead>
+          <tbody id="stakeholders-tbody"></tbody>
+        </table>
+      </div>
+    </div>
+
+  </div><!-- end main -->
+</div><!-- end layout -->
+
+<!-- NEW TICKET MODAL -->
+<div class="modal-overlay" id="modal-overlay">
+  <div class="modal">
+    <div class="modal-header">
+      <div class="modal-title">Create New Ticket</div>
+      <button class="modal-close" onclick="closeModal()">×</button>
+    </div>
+    <div class="modal-body">
+      <div class="field-group">
+        <div class="field-label">Ticket Title</div>
+        <input class="field-input" placeholder="e.g. Fix pagination on order history view" id="new-title"/>
+      </div>
+      <div class="field-group">
+        <div class="field-label">Type</div>
+        <select class="field-input" id="new-type">
+          <option>Bug</option><option>Feature</option><option>Task</option><option>Test</option><option>Doc</option>
+        </select>
+      </div>
+      <div class="field-group">
+        <div class="field-label">Priority</div>
+        <select class="field-input" id="new-priority">
+          <option>Critical</option><option>High</option><option>Medium</option><option>Low</option>
+        </select>
+      </div>
+      <div class="field-group">
+        <div class="field-label">Product Team</div>
+        <select class="field-input" id="new-team">
+          <option>Team Alpha</option><option>Team Beta</option><option>Team Gamma</option><option>Team Delta</option>
+        </select>
+      </div>
+      <div class="field-group">
+        <div class="field-label">Description</div>
+        <textarea class="field-input" rows="3" placeholder="Describe the issue or feature request..." id="new-desc"></textarea>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn-cancel" onclick="closeModal()">Cancel</button>
+      <button class="btn-submit" onclick="createTicket()">Create Ticket</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast">✓ Ticket created successfully</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.0/chart.umd.min.js"></script>
+<script>
+// DATA
+const colors = {red:'#f85149',amber:'#e3b341',green:'#3fb950',blue:'#00c8ff',purple:'#bc8cff',muted:'#7d8590'};
+
+const avatarColors = ['#00c8ff','#3fb950','#e3b341','#f85149','#bc8cff','#58a6ff'];
+
+const people = [
+  {name:'Shariq Aziz',initials:'SA',color:'#00c8ff'},
+  {name:'Lena Koch',initials:'LK',color:'#3fb950'},
+  {name:'Raj Patel',initials:'RP',color:'#e3b341'},
+  {name:'Marie Dupont',initials:'MD',color:'#bc8cff'},
+  {name:'Kenji Sato',initials:'KS',color:'#58a6ff'},
+  {name:'Ahmed Hassan',initials:'AH',color:'#f85149'},
+];
+
+const allTickets = [
+  {id:'BSH-001',title:'Order history pagination breaks on mobile',type:'Bug',priority:'Critical',team:'Team Alpha',rag:'R',assignee:0,due:'Apr 10'},
+  {id:'BSH-002',title:'Implement Jira webhook for auto-status update',type:'Feature',priority:'High',team:'Team Beta',rag:'A',assignee:1,due:'Apr 12'},
+  {id:'BSH-003',title:'Update process documentation for v2.4 release',type:'Doc',priority:'Medium',team:'Team Alpha',rag:'G',assignee:0,due:'Apr 14'},
+  {id:'BSH-004',title:'Write test cases for checkout flow refactor',type:'Test',priority:'High',team:'Team Gamma',rag:'A',assignee:2,due:'Apr 11'},
+  {id:'BSH-005',title:'Confluence page for stakeholder onboarding',type:'Doc',priority:'Medium',team:'Team Delta',rag:'G',assignee:3,due:'Apr 15'},
+  {id:'BSH-006',title:'Sprint review meeting — organize agenda',type:'Task',priority:'Medium',team:'Team Alpha',rag:'G',assignee:0,due:'Apr 09'},
+  {id:'BSH-007',title:'API timeout on product catalog search',type:'Bug',priority:'Critical',team:'Team Beta',rag:'R',assignee:4,due:'Apr 09'},
+  {id:'BSH-008',title:'Add filter presets to sales dashboard',type:'Feature',priority:'High',team:'Team Gamma',rag:'A',assignee:5,due:'Apr 16'},
+  {id:'BSH-009',title:'Validate customer address form validation',type:'Test',priority:'Low',team:'Team Delta',rag:'G',assignee:1,due:'Apr 18'},
+  {id:'BSH-010',title:'Migrate legacy cart module to new API',type:'Feature',priority:'Critical',team:'Team Alpha',rag:'R',assignee:2,due:'Apr 20'},
+  {id:'BSH-011',title:'Update release notes for Sprint 4',type:'Doc',priority:'Low',team:'Team Beta',rag:'G',assignee:0,due:'Apr 25'},
+  {id:'BSH-012',title:'Performance regression on dashboard load',type:'Bug',priority:'High',team:'Team Gamma',rag:'A',assignee:3,due:'Apr 13'},
+];
+
+const sprintData = {
+  todo:[
+    {id:'BSH-010',title:'Migrate legacy cart module to new API',pts:8,type:'Feature',assignee:2},
+    {id:'BSH-012',title:'Dashboard performance regression',pts:5,type:'Bug',assignee:3},
+    {id:'BSH-013',title:'Add export to CSV on reports page',pts:3,type:'Feature',assignee:1},
+  ],
+  inProgress:[
+    {id:'BSH-002',title:'Jira webhook for auto-status update',pts:5,type:'Feature',assignee:1},
+    {id:'BSH-008',title:'Filter presets — sales dashboard',pts:3,type:'Feature',assignee:5},
+    {id:'BSH-004',title:'Test cases for checkout refactor',pts:2,type:'Test',assignee:2},
+  ],
+  inReview:[
+    {id:'BSH-007',title:'API timeout on product catalog',pts:3,type:'Bug',assignee:4},
+    {id:'BSH-003',title:'Process docs v2.4',pts:1,type:'Doc',assignee:0},
+  ],
+  done:[
+    {id:'BSH-005',title:'Confluence onboarding page',pts:2,type:'Doc',assignee:3},
+    {id:'BSH-006',title:'Sprint review agenda',pts:1,type:'Task',assignee:0},
+    {id:'BSH-009',title:'Address form validation test',pts:2,type:'Test',assignee:1},
+    {id:'BSH-011',title:'Release notes Sprint 4',pts:1,type:'Doc',assignee:0},
+  ]
+};
+
+const testCases = [
+  {id:'TC-001',name:'Checkout — add to cart flow (logged in user)',result:'pass'},
+  {id:'TC-002',name:'Checkout — guest checkout end-to-end',result:'pass'},
+  {id:'TC-003',name:'Order history — load 100+ orders',result:'fail'},
+  {id:'TC-004',name:'Order history — pagination next/prev',result:'fail'},
+  {id:'TC-005',name:'Product search — keyword match',result:'pass'},
+  {id:'TC-006',name:'Product search — filter by category',result:'pass'},
+  {id:'TC-007',name:'Product catalog API — response < 500ms',result:'fail'},
+  {id:'TC-008',name:'Dashboard — load time under 2s',result:'running'},
+  {id:'TC-009',name:'Cart — add/remove multiple items',result:'pass'},
+  {id:'TC-010',name:'Cart — quantity update reflects totals',result:'pass'},
+  {id:'TC-011',name:'Address form — required field validation',result:'pass'},
+  {id:'TC-012',name:'Address form — international postal codes',result:'pass'},
+  {id:'TC-013',name:'Jira webhook — trigger on status change',result:'running'},
+  {id:'TC-014',name:'Mobile — checkout on 375px viewport',result:'fail'},
+  {id:'TC-015',name:'Mobile — product catalog scroll',result:'pass'},
+  {id:'TC-016',name:'Accessibility — WCAG 2.1 AA compliance',result:'skip'},
+  {id:'TC-017',name:'SSO login — external IdP redirect',result:'pass'},
+  {id:'TC-018',name:'Data export — CSV download integrity',result:'running'},
+  {id:'TC-019',name:'Report filter presets — save & reload',result:'skip'},
+  {id:'TC-020',name:'Release notes page — wiki publish flow',result:'running'},
+];
+
+const templates = [
+  {icon:'📋',name:'Sprint Review Minutes',desc:'Meeting minutes template with agenda, demo notes, feedback items, and action owners.',tag:'Meeting'},
+  {icon:'🗓️',name:'Workshop Agenda',desc:'Structured agenda for cross-functional workshops — objectives, timebox, facilitator guide.',tag:'Workshop'},
+  {icon:'✅',name:'Implementation Checklist',desc:'Pre-release checklist covering code review, test validation, docs update, and stakeholder sign-off.',tag:'Process'},
+  {icon:'📊',name:'Stakeholder Update Report',desc:'Weekly progress report template — KPIs, RAG status, blockers, next steps.',tag:'Report'},
+  {icon:'🔄',name:'Ticket Lifecycle SOP',desc:'Standard operating procedure for handling tickets from Backlog → Done with SLA guidelines.',tag:'SOP'},
+  {icon:'🧪',name:'Test Validation Log',desc:'Structured test case log with pass/fail/skip, defect severity, and sign-off column.',tag:'Testing'},
+];
+
+const stakeholders = [
+  {name:'Shariq Aziz',role:'Working Student — CS Sales Apps',team:'Team Alpha',region:'Munich (DE)',type:'Internal',status:'Active'},
+  {name:'Lena Koch',role:'Product Owner',team:'Team Alpha',region:'Munich (DE)',type:'Internal',status:'Active'},
+  {name:'Raj Patel',role:'Senior Developer',team:'Team Beta',region:'London (UK)',type:'Internal',status:'Active'},
+  {name:'Marie Dupont',role:'UX Designer',team:'Team Gamma',region:'Paris (FR)',type:'Internal',status:'Active'},
+  {name:'Kenji Sato',role:'QA Engineer',team:'Team Delta',region:'Tokyo (JP)',type:'Internal',status:'Active'},
+  {name:'Ahmed Hassan',role:'Backend Engineer',team:'Team Beta',region:'Munich (DE)',type:'Internal',status:'Active'},
+  {name:'Claudia Bauer',role:'IT Project Manager',team:'Team Gamma',region:'Berlin (DE)',type:'Internal',status:'Active'},
+  {name:'Stefan Müller',role:'Finance Stakeholder',team:'Team Delta',region:'Stuttgart (DE)',type:'Internal',status:'Active'},
+  {name:'TechPartner GmbH',role:'Integration Vendor',team:'External',region:'Hamburg (DE)',type:'External',status:'Active'},
+  {name:'LogiSoft AG',role:'Logistics API Provider',team:'External',region:'Zurich (CH)',type:'External',status:'On Hold'},
+];
+
+// RENDER FUNCTIONS
+
+function avatarEl(idx) {
+  const p = people[idx] || people[0];
+  return `<div class="assignee"><div class="avatar" style="background:${p.color}22;color:${p.color}">${p.initials}</div><span>${p.name}</span></div>`;
+}
+
+function priorityEl(p) {
+  const map = {Critical:'p-critical',High:'p-high',Medium:'p-medium',Low:'p-low'};
+  return `<span class="priority ${map[p]}"><span class="priority-dot"></span>${p}</span>`;
+}
+
+function typeEl(t) {
+  const map = {Bug:'bug',Feature:'feature',Task:'task',Test:'test',Doc:'doc'};
+  return `<span class="type-tag ${map[t]||''}">${t}</span>`;
+}
+
+function ragEl(r) {
+  return `<span class="rag rag-${r}">${r==='R'?'RED':r==='A'?'AMBER':'GREEN'}</span>`;
+}
+
+// Render recent tickets (dashboard)
+function renderRecentTickets() {
+  const tbody = document.getElementById('recent-tbody');
+  tbody.innerHTML = allTickets.slice(0,8).map(t => `
+    <tr>
+      <td><div class="ticket-id">${t.id}</div></td>
+      <td><div class="ticket-title">${t.title}</div></td>
+      <td>${typeEl(t.type)}</td>
+      <td>${priorityEl(t.priority)}</td>
+      <td style="color:var(--text-muted);font-size:12px">${t.team}</td>
+      <td>${ragEl(t.rag)}</td>
+      <td>${avatarEl(t.assignee)}</td>
+    </tr>
+  `).join('');
+}
+
+// Render full tickets
+let currentFilter = 'All';
+function renderFullTickets(filter) {
+  const tbody = document.getElementById('full-tickets-tbody');
+  const data = filter === 'All' ? allTickets : allTickets.filter(t => t.type === filter);
+  tbody.innerHTML = data.map(t => `
+    <tr>
+      <td><div class="ticket-id">${t.id}</div></td>
+      <td><div class="ticket-title">${t.title}</div></td>
+      <td>${typeEl(t.type)}</td>
+      <td>${priorityEl(t.priority)}</td>
+      <td style="color:var(--text-muted);font-size:12px">${t.team}</td>
+      <td>${ragEl(t.rag)}</td>
+      <td>${avatarEl(t.assignee)}</td>
+      <td style="font-family:var(--font-mono);font-size:11px;color:var(--text-muted)">${t.due}</td>
+    </tr>
+  `).join('');
+}
+
+function filterTickets(f, btn) {
+  currentFilter = f;
+  document.querySelectorAll('#page-tickets .filter-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  renderFullTickets(f);
+}
+
+// Sprint Board
+function renderSprint() {
+  const cols = [
+    {key:'todo',label:'To Do',col:sprintData.todo},
+    {key:'inProgress',label:'In Progress',col:sprintData.inProgress},
+    {key:'inReview',label:'In Review',col:sprintData.inReview},
+    {key:'done',label:'Done',col:sprintData.done},
+  ];
+  const board = document.getElementById('sprint-board');
+  board.innerHTML = cols.map(c => `
+    <div class="sprint-col">
+      <div class="sprint-col-header">
+        <div class="sprint-col-title">${c.label}</div>
+        <div class="sprint-col-count">${c.col.length}</div>
+      </div>
+      <div class="sprint-items">
+        ${c.col.map(item => {
+          const p = people[item.assignee] || people[0];
+          return `
+          <div class="sprint-card">
+            <div class="sprint-card-id">${item.id}</div>
+            <div class="sprint-card-title">${item.title}</div>
+            <div class="sprint-card-footer">
+              ${typeEl(item.type)}
+              <div style="display:flex;align-items:center;gap:6px">
+                <div class="avatar" style="background:${p.color}22;color:${p.color};width:18px;height:18px;font-size:8px">${p.initials}</div>
+                <span class="story-pts">${item.pts}pt</span>
+              </div>
+            </div>
+          </div>`;
+        }).join('')}
+      </div>
+    </div>
+  `).join('');
+}
+
+// Test log
+function renderTestLog() {
+  const container = document.getElementById('test-log');
+  container.innerHTML = testCases.map(t => `
+    <div class="test-row">
+      <div class="test-id">${t.id}</div>
+      <div class="test-name">${t.name}</div>
+      <div class="test-result ${t.result}">${t.result.toUpperCase()}</div>
+    </div>
+  `).join('');
+}
+
+// Templates
+function renderTemplates() {
+  const grid = document.getElementById('templates-grid');
+  grid.innerHTML = templates.map(t => `
+    <div class="template-card" onclick="showToast('Template opened: ${t.name}')">
+      <div class="template-icon">${t.icon}</div>
+      <div class="template-name">${t.name}</div>
+      <div class="template-desc">${t.desc}</div>
+      <div class="template-tag">${t.tag}</div>
+    </div>
+  `).join('');
+}
+
+// Stakeholders
+function renderStakeholders() {
+  const tbody = document.getElementById('stakeholders-tbody');
+  tbody.innerHTML = stakeholders.map((s,i) => `
+    <tr>
+      <td>${avatarEl(i % people.length)}</td>
+      <td style="font-size:12px;color:var(--text-muted)">${s.role}</td>
+      <td style="font-size:12px;color:var(--text-muted)">${s.team}</td>
+      <td style="font-family:var(--font-mono);font-size:11px;color:var(--text-muted)">${s.region}</td>
+      <td style="font-size:11px;color:${s.type==='External'?'var(--purple)':'var(--accent2)'}">${s.type}</td>
+      <td><span class="rag ${s.status==='Active'?'rag-G':'rag-A'}">${s.status.toUpperCase()}</span></td>
+    </tr>
+  `).join('');
+}
+
+// Timeline / activity
+function renderTimelines() {
+  const deadlines = [
+    {label:'BSH-007 API timeout fix',due:'Apr 09',color:'var(--red)'},
+    {label:'BSH-006 Sprint review agenda',due:'Apr 09',color:'var(--amber)'},
+    {label:'BSH-001 Mobile pagination bug',due:'Apr 10',color:'var(--red)'},
+    {label:'BSH-004 Checkout test cases',due:'Apr 11',color:'var(--amber)'},
+    {label:'BSH-002 Jira webhook feature',due:'Apr 12',color:'var(--green)'},
+  ];
+  document.getElementById('deadline-timeline').innerHTML = deadlines.map(d => `
+    <div class="tl-item">
+      <div class="tl-dot" style="background:${d.color}22;color:${d.color}">●</div>
+      <div class="tl-content">
+        <div class="tl-action">${d.label}</div>
+        <div class="tl-time">Due ${d.due}</div>
+      </div>
+    </div>
+  `).join('');
+
+  const activity = [
+    {action:'BSH-011 Release notes marked Done',time:'2 hours ago',color:'var(--green)'},
+    {action:'BSH-007 escalated to Critical',time:'3 hours ago',color:'var(--red)'},
+    {action:'BSH-003 moved to In Review',time:'5 hours ago',color:'var(--accent)'},
+    {action:'Sprint 4 planning meeting completed',time:'Yesterday',color:'var(--purple)'},
+    {action:'TC-014 mobile test failed — logged',time:'Yesterday',color:'var(--amber)'},
+  ];
+  document.getElementById('activity-log').innerHTML = activity.map(a => `
+    <div class="tl-item">
+      <div class="tl-dot" style="background:${a.color}22;color:${a.color}">●</div>
+      <div class="tl-content">
+        <div class="tl-action">${a.action}</div>
+        <div class="tl-time">${a.time}</div>
+      </div>
+    </div>
+  `).join('');
+}
+
+// CHARTS
+function renderCharts() {
+  const chartDefaults = {
+    color: '#7d8590',
+    plugins: { legend: { display: false } },
+    scales: {
+      x: { grid: { color: '#30363d' }, ticks: { color: '#7d8590', font: { family: 'IBM Plex Mono', size: 10 } } },
+      y: { grid: { color: '#30363d' }, ticks: { color: '#7d8590', font: { family: 'IBM Plex Mono', size: 10 } } }
+    }
+  };
+
+  // Sprint velocity
+  const sprintCtx = document.createElement('canvas');
+  sprintCtx.height = 160;
+  document.getElementById('sprint-chart').appendChild(sprintCtx);
+  new Chart(sprintCtx, {
+    type: 'bar',
+    data: {
+      labels: ['Sprint 1','Sprint 2','Sprint 3','Sprint 4'],
+      datasets: [{
+        label: 'Story Points',
+        data: [22, 28, 31, 18],
+        backgroundColor: ['rgba(0,200,255,0.3)','rgba(0,200,255,0.3)','rgba(0,200,255,0.3)','rgba(0,200,255,0.6)'],
+        borderColor: ['#00c8ff','#00c8ff','#00c8ff','#00c8ff'],
+        borderWidth: 1,
+        borderRadius: 4,
+      }]
+    },
+    options: { ...chartDefaults, responsive: true, maintainAspectRatio: false }
+  });
+
+  // Team chart
+  const teamCtx = document.createElement('canvas');
+  teamCtx.height = 160;
+  document.getElementById('team-chart').appendChild(teamCtx);
+  new Chart(teamCtx, {
+    type: 'doughnut',
+    data: {
+      labels: ['Alpha','Beta','Gamma','Delta'],
+      datasets: [{
+        data: [16, 14, 13, 11],
+        backgroundColor: ['rgba(0,200,255,0.7)','rgba(63,185,80,0.7)','rgba(227,179,65,0.7)','rgba(188,140,255,0.7)'],
+        borderColor: '#161b22',
+        borderWidth: 2,
+      }]
+    },
+    options: {
+      responsive: true,
+      maintainAspectRatio: false,
+      plugins: {
+        legend: {
+          display: true,
+          position: 'right',
+          labels: { color: '#7d8590', font: { family: 'IBM Plex Mono', size: 10 }, padding: 10, boxWidth: 10 }
+        }
+      }
+    }
+  });
+}
+
+// PAGE NAV
+function showPage(id) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+  document.getElementById('page-' + id).classList.add('active');
+  event.currentTarget.classList.add('active');
+  if(id === 'tickets') renderFullTickets(currentFilter);
+}
+
+// MODAL
+function openModal() {
+  document.getElementById('modal-overlay').classList.add('open');
+}
+function closeModal() {
+  document.getElementById('modal-overlay').classList.remove('open');
+}
+function createTicket() {
+  const title = document.getElementById('new-title').value.trim();
+  if(!title) return;
+  const newT = {
+    id: 'BSH-0' + (allTickets.length + 1),
+    title,
+    type: document.getElementById('new-type').value,
+    priority: document.getElementById('new-priority').value,
+    team: document.getElementById('new-team').value,
+    rag: 'A',
+    assignee: 0,
+    due: 'TBD'
+  };
+  allTickets.unshift(newT);
+  document.getElementById('open-count').textContent = parseInt(document.getElementById('open-count').textContent) + 1;
+  closeModal();
+  renderRecentTickets();
+  showToast('✓ ' + newT.id + ' created successfully');
+  document.getElementById('new-title').value = '';
+}
+
+// TOAST
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 2500);
+}
+
+// FILTER BUTTONS (dashboard)
+document.querySelectorAll('#page-dashboard .filter-btn').forEach(btn => {
+  btn.addEventListener('click', function() {
+    document.querySelectorAll('#page-dashboard .filter-btn').forEach(b => b.classList.remove('active'));
+    this.classList.add('active');
+  });
+});
+
+// Close modal on overlay click
+document.getElementById('modal-overlay').addEventListener('click', function(e) {
+  if(e.target === this) closeModal();
+});
+
+// INIT
+renderRecentTickets();
+renderSprint();
+renderTestLog();
+renderTemplates();
+renderStakeholders();
+renderTimelines();
+renderCharts();
+</script>
+</body>
+</html>
